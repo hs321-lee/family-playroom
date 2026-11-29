@@ -577,12 +577,11 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
   <div class="rainbow-toolbar">
     <h1 tabindex="-1">🌈 무지개 발표</h1>
     <div class="rainbow-actions">
-      <a id="rainbow-full-page" target="_blank" rel="noopener" hidden>발표 화면만 열기 ↗</a>
-      <a id="rainbow-download" download="Hajin-Rainbow.html" hidden>제출용 HTML 다운로드 (9.5MB)</a>
+      <a id="rainbow-full-page" href="presentations/rainbow-tv/rainbow-web.html">발표 화면만 열기 ↗</a><a href="presentations/rainbow-tv/rainbow-tv.mp4">영상만 열기</a>
+      <a id="rainbow-download" href="#rainbow-presentation" download="Hajin-Rainbow.html">제출용 HTML 다운로드 (9.5MB)</a>
     </div>
   </div>
-  <p id="rainbow-load-note" role="status">사진과 노래가 들어 있는 발표를 불러오는 중이에요.</p>
-  <button type="button" class="button" id="rainbow-retry" hidden>다시 불러오기</button>
+  <p id="rainbow-load-note" role="status">TV에서 자동으로 시작하지 않으면 4장의 ‘▶ 노래 재생’을 눌러요. 교실용 HTML은 미리 내려받으면 인터넷 없이 열 수 있어요.</p>
   <iframe id="rainbow-preview" title="무지개 발표 슬라이드" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
 </section>
 <section id="home">
@@ -1086,11 +1085,11 @@ function button(label, onClick, className = 'button') {
 let rainbowHtmlUrl;
 let rainbowPending;
 const RAINBOW_PARTS = 8;
-const RAINBOW_BYTES = 9513210;
-const RAINBOW_SHA256 = 'd843fa9da4a515fb95716daaceb4863d4522faba269c69b846b62eddd05ee9c8';
+const RAINBOW_BYTES = 9513459;
+const RAINBOW_SHA256 = '97e1a9b38a434b58e22a9e2fbfaff1e220f7a0107c4f10fda8f88fa52478e9c2';
 async function prepareRainbow() {
   const parts = await Promise.all(Array.from({length: RAINBOW_PARTS}, async (_, i) => {
-    const file = 'presentations/rainbow-v5/' + String(i).padStart(2,'0') + '.bin';
+    const file = 'presentations/rainbow-v6/' + String(i).padStart(2,'0') + '.bin';
     const response = await fetch(file);
     if (!response.ok) throw new Error('download failed');
     return response.arrayBuffer();
@@ -1101,32 +1100,26 @@ async function prepareRainbow() {
   if (Array.from(digest,b => b.toString(16).padStart(2,'0')).join('') !== RAINBOW_SHA256) throw new Error('checksum mismatch');
   return URL.createObjectURL(payload);
 }
-function showRainbowFile() {
-  if (document.body.dataset.page !== 'rainbow-presentation' || !rainbowHtmlUrl) return;
-  const frame = $('rainbow-preview');
-  if (!frame.hasAttribute('src')) frame.src = rainbowHtmlUrl;
-  frame.hidden = false;
-  for (const id of ['rainbow-full-page','rainbow-download']) {
-    const link = $(id);
-    link.href = rainbowHtmlUrl;
-    link.hidden = false;
-  }
-  $('rainbow-load-note').textContent = '교실에서는 HTML을 내려받아 Chrome이나 Edge로 열면 인터넷 없이도 노래가 나와요.';
-}
 function loadRainbow() {
-  if (rainbowHtmlUrl) { showRainbowFile(); return; }
+  const frame = $('rainbow-preview');
+  if (!frame.hasAttribute('src')) frame.src = 'presentations/rainbow-tv/rainbow-web.html';
+  frame.hidden = false;
+}
+$('rainbow-download').addEventListener('click', e => {
+  if (rainbowHtmlUrl) return;
+  e.preventDefault();
   if (rainbowPending) return;
-  $('rainbow-retry').hidden = true;
-  $('rainbow-load-note').textContent = '사진과 노래가 들어 있는 발표를 불러오는 중이에요.';
+  const link = $('rainbow-download'), note = $('rainbow-load-note');
+  note.textContent = '제출용 HTML을 준비하는 중이에요.';
   rainbowPending = prepareRainbow().then(url => {
     rainbowHtmlUrl = url;
-    showRainbowFile();
+    link.href = url;
+    note.textContent = 'HTML이 준비됐어요. 자동으로 내려받아지지 않으면 다운로드를 한 번 더 누르세요.';
+    link.click();
   }).catch(() => {
-    $('rainbow-load-note').textContent = '발표 자료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
-    $('rainbow-retry').hidden = false;
+    note.textContent = '제출용 HTML을 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
   }).finally(() => { rainbowPending = undefined; });
-}
-$('rainbow-retry').addEventListener('click',loadRainbow);
+});
 
 function showPage(focus) {
   const requested = location.hash.slice(1);
