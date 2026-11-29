@@ -554,7 +554,11 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
   .die-kind { font-size:.74rem; padding:2px 7px; }
   .voice-recorder [data-record-start] { min-width:0; width:100%; }
 }
-#rainbow-preview[hidden] {display:none !important;}
+.rainbow-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem}
+.rainbow-toolbar h1{font-size:clamp(1.3rem,3vw,2rem);margin:0}
+.rainbow-toolbar a{color:var(--purple);font-size:.95rem}
+#rainbow-preview{display:block;border:0;width:100%;height:min(76vh,800px);min-height:480px;border-radius:18px;background:var(--surface)}
+@media(max-width:700px){#rainbow-preview{height:72svh;min-height:420px}}
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -567,17 +571,11 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
 </div></header>
 <main>
 <section id="rainbow-presentation" hidden>
-  <div class="hero">
-    <div class="hero-copy">
-      <h1 tabindex="-1">🌈 무지개 발표</h1>
-      <p>이 채팅에서 받은 발표 HTML을 PC에 저장한 뒤 여기서 선택해 주세요. 사진과 영상은 서버에 올라가지 않아요.</p>
-      <label for="rainbow-file">발표 HTML 선택</label>
-      <input id="rainbow-file" type="file" accept=".html,text/html" aria-describedby="rainbow-status">
-      <p id="rainbow-status" role="status">교실에서 인터넷 없이 발표할 때는 저장한 HTML을 Chrome이나 Edge에서 직접 여세요.</p>
-      <button type="button" id="rainbow-close" class="button" hidden>발표 닫기</button>
-    </div>
+  <div class="rainbow-toolbar">
+    <h1 tabindex="-1">🌈 무지개 발표</h1>
+    <a href="rainbow-presentation.html">발표 화면만 열기 ↗</a>
   </div>
-  <iframe id="rainbow-preview" title="무지개 발표 슬라이드" sandbox="allow-scripts" allow="autoplay; fullscreen" allowfullscreen style="display:block;border:0;width:100%;aspect-ratio:16 / 9;margin-top:1rem" hidden></iframe>
+  <iframe id="rainbow-preview" title="무지개 발표 슬라이드" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </section>
 <section id="home">
   <div class="hero">
@@ -1085,6 +1083,10 @@ function showPage(focus) {
     : Object.hasOwn(ART_ROUTES,requested) ? 'art' : sections.includes(requested) ? requested : 'home';
   sections.forEach((key) => { $(key).hidden = section !== key; });
   document.body.dataset.page = section;
+  const rainbowFrame = $('rainbow-preview');
+  if (section === 'rainbow-presentation') {
+    if (!rainbowFrame.hasAttribute('src')) rainbowFrame.src = 'rainbow-presentation.html';
+  } else if (rainbowFrame.hasAttribute('src')) rainbowFrame.removeAttribute('src');
   document.querySelectorAll('nav a').forEach((link) => {
     const learningMenu = link.closest('#main-menu') && link.hash === '#hangul' && Boolean(LEARNING_PAGES[section]);
     if (link.hash === '#' + section || learningMenu) link.setAttribute('aria-current','page');
@@ -1094,51 +1096,6 @@ function showPage(focus) {
   if (focus) { $(section).querySelector('h1').focus(); window.scrollTo(0,0); }
 }
 window.addEventListener('hashchange', () => showPage(true));
-
-const rainbowFile = $('rainbow-file');
-const rainbowStatus = $('rainbow-status');
-const rainbowPreview = $('rainbow-preview');
-const rainbowClose = $('rainbow-close');
-const rainbowHelp = rainbowStatus.textContent;
-const rainbowHash = '9d3af7adb9263546f41676017c63a7485077d3a825f2e68419b6ab4781128f15';
-let rainbowUrl;
-let rainbowSelection = 0;
-function closeRainbow() {
-  ++rainbowSelection;
-  rainbowPreview.hidden = true;
-  rainbowPreview.removeAttribute('src');
-  if (rainbowUrl) URL.revokeObjectURL(rainbowUrl);
-  rainbowUrl = undefined;
-  rainbowFile.value = '';
-  rainbowClose.hidden = true;
-  rainbowStatus.textContent = rainbowHelp;
-}
-rainbowFile.addEventListener('change', async () => {
-  const file = rainbowFile.files[0];
-  closeRainbow();
-  if (!file) return;
-  const selection = rainbowSelection;
-  rainbowStatus.textContent = '발표 파일을 확인 중이에요.';
-  try {
-    if (file.size !== 19787097) throw new Error('wrong file size');
-    const bytes = await file.arrayBuffer();
-    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), b => b.toString(16).padStart(2,'0')).join('');
-    if (selection !== rainbowSelection) return;
-    if (digest !== rainbowHash) throw new Error('wrong presentation');
-    rainbowUrl = URL.createObjectURL(new Blob([bytes], {type:'text/html'}));
-    rainbowPreview.src = rainbowUrl;
-    rainbowPreview.hidden = false;
-    rainbowClose.hidden = false;
-    rainbowStatus.textContent = '아래 발표 화면을 클릭한 뒤 방향키를 쓰거나, 화면의 이전·다음 버튼을 누르세요.';
-  } catch {
-    if (selection !== rainbowSelection) return;
-    rainbowStatus.textContent = '교실용 최종 HTML을 선택해 주세요. 파일을 Chrome이나 Edge에서 직접 열어도 됩니다.';
-  }
-});
-rainbowClose.addEventListener('click', () => { closeRainbow(); rainbowFile.focus(); });
-window.addEventListener('hashchange', () => {
-  if ($('rainbow-presentation').hidden) closeRainbow();
-});
 
 function shuffled(list) {
   const copy = [...list];
