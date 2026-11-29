@@ -557,6 +557,9 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
 .rainbow-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem}
 .rainbow-toolbar h1{font-size:clamp(1.3rem,3vw,2rem);margin:0}
 .rainbow-toolbar a{color:var(--purple);font-size:.95rem}
+.rainbow-actions{display:flex;gap:.4rem 1rem;flex-wrap:wrap}
+#rainbow-preview[hidden]{display:none}
+#rainbow-load-note{margin:0 0 .65rem;color:var(--muted);font-size:.95rem}
 #rainbow-preview{display:block;border:0;width:100%;height:min(76vh,800px);min-height:480px;border-radius:18px;background:var(--surface)}
 @media(max-width:700px){#rainbow-preview{height:72svh;min-height:420px}}
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
@@ -573,9 +576,14 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
 <section id="rainbow-presentation" hidden>
   <div class="rainbow-toolbar">
     <h1 tabindex="-1">🌈 무지개 발표</h1>
-    <a href="rainbow-presentation.html">발표 화면만 열기 ↗</a>
+    <div class="rainbow-actions">
+      <a id="rainbow-full-page" target="_blank" rel="noopener" hidden>발표 화면만 열기 ↗</a>
+      <a id="rainbow-download" download="Hajin-Rainbow.html" hidden>제출용 HTML 다운로드 (19.8MB)</a>
+    </div>
   </div>
-  <iframe id="rainbow-preview" title="무지개 발표 슬라이드" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <p id="rainbow-load-note" role="status">사진과 노래가 들어 있는 발표를 불러오는 중이에요.</p>
+  <button type="button" class="button" id="rainbow-retry" hidden>다시 불러오기</button>
+  <iframe id="rainbow-preview" title="무지개 발표 슬라이드" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
 </section>
 <section id="home">
   <div class="hero">
@@ -591,7 +599,7 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
     <a class="jump" href="#art"><span class="jump-icon" aria-hidden="true">✿</span><h3>미술놀이</h3><p class="small">그림을 그리고 색칠과 스티커로 꾸며요.</p></a>
     <a class="jump" href="#create"><span class="jump-icon" aria-hidden="true">🎹</span><h3>창작놀이</h3><p class="small">실로폰으로 노래를 짓고 이야기 주사위를 굴려요.</p></a>
     <a class="jump" href="#puzzle"><span class="jump-icon" aria-hidden="true">▧</span><h3>퍼즐놀이</h3><p class="small">그림 퍼즐과 메모리 카드로 놀아요.</p></a>
-    <a class="jump" href="#rainbow-presentation"><span class="jump-icon" aria-hidden="true">🌈</span><h3>무지개 발표</h3><p class="small">저장한 발표 파일을 열어요.</p></a>
+    <a class="jump" href="#rainbow-presentation"><span class="jump-icon" aria-hidden="true">🌈</span><h3>무지개 발표</h3><p class="small">영상이 담긴 무지개 발표를 열어요.</p></a>
     <a class="jump" href="#family"><span class="jump-icon" aria-hidden="true">▦</span><h3>가족 대시보드</h3><p class="small">우리 일정과 주말 나들이를 모아봐요.</p></a>
     <a class="jump" href="#routine"><span class="jump-icon" aria-hidden="true">★</span><h3>오늘 할 일</h3><p class="small">아침·저녁 할 일을 하고 스티커를 받아요.</p></a>
     <a class="jump" href="#ebs"><span class="jump-icon" aria-hidden="true">▶</span><h3>EBS 영상</h3><p class="small">한글·수학·영어 영상을 골라 봐요.</p></a>
@@ -835,7 +843,7 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
   <h1 class="sr-only" tabindex="-1">우리 가족 대시보드</h1>
   <nav class="dash-launch" aria-label="대시보드 바로가기">
     <p class="dash-clock-pill"><span id="dash-date"></span> <span id="dash-weekday"></span> <strong><span id="dash-ampm"></span> <span id="dash-time"></span></strong></p>
-    <a class="dash-home" href="#home">🏠 놀이터</a><a href="#hangul">📚 배움</a><a href="#create">🎹 음악·이야기</a><a href="#art">🎨 미술</a><a href="#puzzle">🧩 퍼즐</a><a href="#voice-cards">🎙️ 목소리</a><a href="#routine">☀️ 오늘 할 일</a>
+    <a class="dash-home" href="#home">🏠 놀이터</a><a href="#hangul">📚 배움</a><a href="#create">🎹 음악·이야기</a><a href="#art">🎨 미술</a><a href="#puzzle">🧩 퍼즐</a><a href="#voice-cards">🎙️ 목소리</a><a href="#rainbow-presentation">🌈 무지개 발표</a><a href="#routine">☀️ 오늘 할 일</a>
     <span class="dash-launch-tools">
       <button class="button" id="dash-snow" type="button" aria-pressed="false">❄️ 겨울 효과</button>
       <button class="button" id="dash-wake" type="button" aria-pressed="false">💡 화면 켜두기</button>
@@ -1075,6 +1083,51 @@ function button(label, onClick, className = 'button') {
   node.addEventListener('click', onClick);
   return node;
 }
+let rainbowHtmlUrl;
+let rainbowPending;
+const RAINBOW_PARTS = 15;
+const RAINBOW_BYTES = 19787097;
+const RAINBOW_SHA256 = '9d3af7adb9263546f41676017c63a7485077d3a825f2e68419b6ab4781128f15';
+async function prepareRainbow() {
+  const parts = await Promise.all(Array.from({length: RAINBOW_PARTS}, async (_, i) => {
+    const file = 'presentations/rainbow-v1/' + String(i).padStart(2,'0') + '.bin';
+    const response = await fetch(file);
+    if (!response.ok) throw new Error('download failed');
+    return response.arrayBuffer();
+  }));
+  const payload = new Blob(parts,{type:'text/html;charset=utf-8'});
+  if (payload.size !== RAINBOW_BYTES) throw new Error('wrong length');
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',await payload.arrayBuffer()));
+  if (Array.from(digest,b => b.toString(16).padStart(2,'0')).join('') !== RAINBOW_SHA256) throw new Error('checksum mismatch');
+  return URL.createObjectURL(payload);
+}
+function showRainbowFile() {
+  if (document.body.dataset.page !== 'rainbow-presentation' || !rainbowHtmlUrl) return;
+  const frame = $('rainbow-preview');
+  if (!frame.hasAttribute('src')) frame.src = rainbowHtmlUrl;
+  frame.hidden = false;
+  for (const id of ['rainbow-full-page','rainbow-download']) {
+    const link = $(id);
+    link.href = rainbowHtmlUrl;
+    link.hidden = false;
+  }
+  $('rainbow-load-note').textContent = '교실에서는 HTML을 내려받아 Chrome이나 Edge로 열면 인터넷 없이도 노래가 나와요.';
+}
+function loadRainbow() {
+  if (rainbowHtmlUrl) { showRainbowFile(); return; }
+  if (rainbowPending) return;
+  $('rainbow-retry').hidden = true;
+  $('rainbow-load-note').textContent = '사진과 노래가 들어 있는 발표를 불러오는 중이에요.';
+  rainbowPending = prepareRainbow().then(url => {
+    rainbowHtmlUrl = url;
+    showRainbowFile();
+  }).catch(() => {
+    $('rainbow-load-note').textContent = '발표 자료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+    $('rainbow-retry').hidden = false;
+  }).finally(() => { rainbowPending = undefined; });
+}
+$('rainbow-retry').addEventListener('click',loadRainbow);
+
 function showPage(focus) {
   const requested = location.hash.slice(1);
   const sections = ['home','art','create','puzzle','family','rainbow-presentation','routine','voice-settings',...Object.keys(LEARNING_PAGES)];
@@ -1084,9 +1137,8 @@ function showPage(focus) {
   sections.forEach((key) => { $(key).hidden = section !== key; });
   document.body.dataset.page = section;
   const rainbowFrame = $('rainbow-preview');
-  if (section === 'rainbow-presentation') {
-    if (!rainbowFrame.hasAttribute('src')) rainbowFrame.src = 'rainbow-presentation.html';
-  } else if (rainbowFrame.hasAttribute('src')) rainbowFrame.removeAttribute('src');
+  if (section === 'rainbow-presentation') loadRainbow();
+  else if (rainbowFrame.hasAttribute('src')) rainbowFrame.removeAttribute('src');
   document.querySelectorAll('nav a').forEach((link) => {
     const learningMenu = link.closest('#main-menu') && link.hash === '#hangul' && Boolean(LEARNING_PAGES[section]);
     if (link.hash === '#' + section || learningMenu) link.setAttribute('aria-current','page');
