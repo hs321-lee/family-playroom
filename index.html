@@ -578,7 +578,7 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
     <h1 tabindex="-1">🌈 무지개 발표</h1>
     <div class="rainbow-actions">
       <a id="rainbow-full-page" target="_blank" rel="noopener" hidden>발표 화면만 열기 ↗</a>
-      <a id="rainbow-download" download="Hajin-Rainbow.html" hidden>제출용 HTML 다운로드 (19.8MB)</a>
+      <a id="rainbow-download" download="Hajin-Rainbow.html" hidden>제출용 HTML 다운로드 (19.7MB)</a>
     </div>
   </div>
   <p id="rainbow-load-note" role="status">사진과 노래가 들어 있는 발표를 불러오는 중이에요.</p>
@@ -1086,11 +1086,11 @@ function button(label, onClick, className = 'button') {
 let rainbowHtmlUrl;
 let rainbowPending;
 const RAINBOW_PARTS = 15;
-const RAINBOW_BYTES = 19787097;
-const RAINBOW_SHA256 = '9d3af7adb9263546f41676017c63a7485077d3a825f2e68419b6ab4781128f15';
+const RAINBOW_BYTES = 19742664;
+const RAINBOW_SHA256 = '64023593aa060e11be355a276e5521412aebfea903107396f0499c5c62822fde';
 async function prepareRainbow() {
   const parts = await Promise.all(Array.from({length: RAINBOW_PARTS}, async (_, i) => {
-    const file = 'presentations/rainbow-v1/' + String(i).padStart(2,'0') + '.bin';
+    const file = 'presentations/rainbow-v2/' + String(i).padStart(2,'0') + '.bin';
     const response = await fetch(file);
     if (!response.ok) throw new Error('download failed');
     return response.arrayBuffer();
