@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "events": [
+    {"title": "연차 (공부)", "date": "2026-12-09", "who": "나", "kind": "leave"},
+    {"title": "연차 (공부)", "date": "2026-12-14", "who": "나", "kind": "leave"},
+    {"title": "결혼기념일", "date": "2026-12-17", "who": "우리", "kind": "anniversary"},
+    {"title": "교육", "date": "2026-12-17", "end": "2026-12-18", "who": "나", "kind": "work"},
+    {"title": "아이 방학", "date": "2026-12-21", "end": "2027-01-08", "who": "아이", "kind": "vacation"},
+    {"title": "연차 (아이 방학)", "date": "2026-12-24", "who": "나", "kind": "leave"},
+    {"title": "연차 (아이 방학)", "date": "2026-12-31", "who": "나", "kind": "leave"}
+  ],
+  "weekly": [
+    {"title": "아내 일정", "weekdays": [5, 6], "from": "2026-11-27", "who": "아내", "kind": "wife"}
+  ]
+}
