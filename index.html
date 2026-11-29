@@ -554,6 +554,7 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
   .die-kind { font-size:.74rem; padding:2px 7px; }
   .voice-recorder [data-record-start] { min-width:0; width:100%; }
 }
+#rainbow-preview[hidden] {display:none !important;}
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -561,10 +562,23 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
 <header><div class="bar">
   <a class="brand" href="#home"><span class="logo" aria-hidden="true">✿</span> 우리집 놀이터</a>
   <nav aria-label="주 메뉴" id="main-menu">
-    <a href="#hangul">배움놀이</a><a href="#art">미술놀이</a><a href="#create">창작놀이</a><a href="#puzzle">퍼즐</a><a href="#family">가족 대시보드</a><a href="#routine">오늘 할 일</a><a href="#voice-settings">부모 설정</a>
+    <a href="#hangul">배움놀이</a><a href="#art">미술놀이</a><a href="#create">창작놀이</a><a href="#puzzle">퍼즐</a><a href="#family">가족 대시보드</a><a href="#rainbow-presentation">🌈 무지개 발표</a><a href="#routine">오늘 할 일</a><a href="#voice-settings">부모 설정</a>
   </nav>
 </div></header>
 <main>
+<section id="rainbow-presentation" hidden>
+  <div class="hero">
+    <div class="hero-copy">
+      <h1 tabindex="-1">🌈 무지개 발표</h1>
+      <p>이 채팅에서 받은 발표 HTML을 PC에 저장한 뒤 여기서 선택해 주세요. 사진과 영상은 서버에 올라가지 않아요.</p>
+      <label for="rainbow-file">발표 HTML 선택</label>
+      <input id="rainbow-file" type="file" accept=".html,text/html" aria-describedby="rainbow-status">
+      <p id="rainbow-status" role="status">교실에서 인터넷 없이 발표할 때는 저장한 HTML을 Chrome이나 Edge에서 직접 여세요.</p>
+      <button type="button" id="rainbow-close" class="button" hidden>발표 닫기</button>
+    </div>
+  </div>
+  <iframe id="rainbow-preview" title="무지개 발표 슬라이드" sandbox="allow-scripts" allow="autoplay; fullscreen" allowfullscreen style="display:block;border:0;width:100%;aspect-ratio:16 / 9;margin-top:1rem" hidden></iframe>
+</section>
 <section id="home">
   <div class="hero">
     <div class="hero-copy"><h1 tabindex="-1" id="home-title">오늘은 뭐 하고<br>놀까?</h1><p>글자 카드, 그림 놀이, 주말 나들이</p><span class="hero-stars" id="home-stars"></span></div>
@@ -579,6 +593,7 @@ footer { padding:0 0 28px; color:#5a5574; font-size:.9rem; }
     <a class="jump" href="#art"><span class="jump-icon" aria-hidden="true">✿</span><h3>미술놀이</h3><p class="small">그림을 그리고 색칠과 스티커로 꾸며요.</p></a>
     <a class="jump" href="#create"><span class="jump-icon" aria-hidden="true">🎹</span><h3>창작놀이</h3><p class="small">실로폰으로 노래를 짓고 이야기 주사위를 굴려요.</p></a>
     <a class="jump" href="#puzzle"><span class="jump-icon" aria-hidden="true">▧</span><h3>퍼즐놀이</h3><p class="small">그림 퍼즐과 메모리 카드로 놀아요.</p></a>
+    <a class="jump" href="#rainbow-presentation"><span class="jump-icon" aria-hidden="true">🌈</span><h3>무지개 발표</h3><p class="small">저장한 발표 파일을 열어요.</p></a>
     <a class="jump" href="#family"><span class="jump-icon" aria-hidden="true">▦</span><h3>가족 대시보드</h3><p class="small">우리 일정과 주말 나들이를 모아봐요.</p></a>
     <a class="jump" href="#routine"><span class="jump-icon" aria-hidden="true">★</span><h3>오늘 할 일</h3><p class="small">아침·저녁 할 일을 하고 스티커를 받아요.</p></a>
     <a class="jump" href="#ebs"><span class="jump-icon" aria-hidden="true">▶</span><h3>EBS 영상</h3><p class="small">한글·수학·영어 영상을 골라 봐요.</p></a>
@@ -1026,7 +1041,7 @@ const ENGLISH_WORDS = [
 ];
 const LEARNING_PAGES = {hangul:'한글놀이','voice-cards':'내 목소리 카드',numbers:'숫자놀이',english:'영어놀이',thinking:'생각놀이',ebs:'EBS 영상'};
 const ART_ROUTES = {art:'trace-mode',paint:'free-mode',coloring:'coloring-mode',stickers:'sticker-art-mode'};
-const PAGE_ORDER = [...Object.entries(LEARNING_PAGES),['art','미술놀이'],['create','창작놀이'],['puzzle','퍼즐놀이'],['family','가족 대시보드'],['routine','오늘 할 일'],['voice-settings','부모 설정']];
+const PAGE_ORDER = [...Object.entries(LEARNING_PAGES),['art','미술놀이'],['create','창작놀이'],['puzzle','퍼즐놀이'],['family','가족 대시보드'],['rainbow-presentation','무지개 발표'],['routine','오늘 할 일'],['voice-settings','부모 설정']];
 function renderPager(section) {
   let pager = $('page-pager');
   if (!pager) {
@@ -1064,7 +1079,7 @@ function button(label, onClick, className = 'button') {
 }
 function showPage(focus) {
   const requested = location.hash.slice(1);
-  const sections = ['home','art','create','puzzle','family','routine','voice-settings',...Object.keys(LEARNING_PAGES)];
+  const sections = ['home','art','create','puzzle','family','rainbow-presentation','routine','voice-settings',...Object.keys(LEARNING_PAGES)];
   const linkedSections = {memory:'puzzle',outings:'family'};
   const section = Object.hasOwn(linkedSections,requested) ? linkedSections[requested]
     : Object.hasOwn(ART_ROUTES,requested) ? 'art' : sections.includes(requested) ? requested : 'home';
@@ -1079,6 +1094,51 @@ function showPage(focus) {
   if (focus) { $(section).querySelector('h1').focus(); window.scrollTo(0,0); }
 }
 window.addEventListener('hashchange', () => showPage(true));
+
+const rainbowFile = $('rainbow-file');
+const rainbowStatus = $('rainbow-status');
+const rainbowPreview = $('rainbow-preview');
+const rainbowClose = $('rainbow-close');
+const rainbowHelp = rainbowStatus.textContent;
+const rainbowHash = '9d3af7adb9263546f41676017c63a7485077d3a825f2e68419b6ab4781128f15';
+let rainbowUrl;
+let rainbowSelection = 0;
+function closeRainbow() {
+  ++rainbowSelection;
+  rainbowPreview.hidden = true;
+  rainbowPreview.removeAttribute('src');
+  if (rainbowUrl) URL.revokeObjectURL(rainbowUrl);
+  rainbowUrl = undefined;
+  rainbowFile.value = '';
+  rainbowClose.hidden = true;
+  rainbowStatus.textContent = rainbowHelp;
+}
+rainbowFile.addEventListener('change', async () => {
+  const file = rainbowFile.files[0];
+  closeRainbow();
+  if (!file) return;
+  const selection = rainbowSelection;
+  rainbowStatus.textContent = '발표 파일을 확인 중이에요.';
+  try {
+    if (file.size !== 19787097) throw new Error('wrong file size');
+    const bytes = await file.arrayBuffer();
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), b => b.toString(16).padStart(2,'0')).join('');
+    if (selection !== rainbowSelection) return;
+    if (digest !== rainbowHash) throw new Error('wrong presentation');
+    rainbowUrl = URL.createObjectURL(new Blob([bytes], {type:'text/html'}));
+    rainbowPreview.src = rainbowUrl;
+    rainbowPreview.hidden = false;
+    rainbowClose.hidden = false;
+    rainbowStatus.textContent = '아래 발표 화면을 클릭한 뒤 방향키를 쓰거나, 화면의 이전·다음 버튼을 누르세요.';
+  } catch {
+    if (selection !== rainbowSelection) return;
+    rainbowStatus.textContent = '교실용 최종 HTML을 선택해 주세요. 파일을 Chrome이나 Edge에서 직접 열어도 됩니다.';
+  }
+});
+rainbowClose.addEventListener('click', () => { closeRainbow(); rainbowFile.focus(); });
+window.addEventListener('hashchange', () => {
+  if ($('rainbow-presentation').hidden) closeRainbow();
+});
 
 function shuffled(list) {
   const copy = [...list];
