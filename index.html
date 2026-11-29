@@ -1086,11 +1086,11 @@ function button(label, onClick, className = 'button') {
 let rainbowHtmlUrl;
 let rainbowPending;
 const RAINBOW_PARTS = 8;
-const RAINBOW_BYTES = 9515438;
-const RAINBOW_SHA256 = 'b901ff40d478a512688bf57239df325f74deafe077cc200f48ee19170010550a';
+const RAINBOW_BYTES = 9513210;
+const RAINBOW_SHA256 = '87429ac5a2a8987f4de62c2f3d66a8e7230bab21b3228bff4b2085b5b2b4bfb0';
 async function prepareRainbow() {
   const parts = await Promise.all(Array.from({length: RAINBOW_PARTS}, async (_, i) => {
-    const file = 'presentations/rainbow-v3/' + String(i).padStart(2,'0') + '.bin';
+    const file = 'presentations/rainbow-v4/' + String(i).padStart(2,'0') + '.bin';
     const response = await fetch(file);
     if (!response.ok) throw new Error('download failed');
     return response.arrayBuffer();
