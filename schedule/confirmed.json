@@ -10,6 +10,7 @@
     {"title": "연차 (아이 방학)", "date": "2026-12-31", "who": "나", "kind": "leave"}
   ],
   "weekly": [
-    {"title": "아내 일정", "weekdays": [5, 6], "from": "2026-11-27", "who": "아내", "kind": "wife"}
+    {"title": "아내 근무", "weekdays": [5], "from": "2026-11-27", "times": ["오후", "오전"], "who": "아내", "kind": "wife"},
+    {"title": "아내 근무", "weekdays": [6], "from": "2026-11-28", "times": ["오전", "오후"], "who": "아내", "kind": "wife"}
   ]
 }
