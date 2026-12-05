@@ -3383,7 +3383,8 @@ function confirmedInput(data) {
     .map((event) => ({title:text(event.title),date:event.date,end:event.end || event.date,who:text(event.who),kind:kind(event.kind),confirmed:true}));
   const weekly = (Array.isArray(data.weekly) ? data.weekly : []).filter((rule) => text(rule?.title) && Array.isArray(rule.weekdays) && rule.weekdays.length && rule.weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)
     && (rule.from === undefined || validDate(rule.from)) && (rule.until === undefined || validDate(rule.until)))
-    .map((rule) => ({title:text(rule.title),weekdays:[...new Set(rule.weekdays)].sort(),from:rule.from || '0000-01-01',until:rule.until || '9999-12-31',who:text(rule.who),kind:kind(rule.kind)}));
+    .map((rule) => ({title:text(rule.title),weekdays:[...new Set(rule.weekdays)].sort(),from:rule.from || '0000-01-01',until:rule.until || '9999-12-31',who:text(rule.who),kind:kind(rule.kind),
+      times:(Array.isArray(rule.times) ? rule.times : rule.time === undefined ? [] : [rule.time]).map((time) => typeof time === 'string' ? time.trim().slice(0,10) : '')}));
   return {events,weekly};
 }
 async function loadConfirmedSchedule() {
@@ -3404,10 +3405,20 @@ async function loadConfirmedSchedule() {
 function weekdayOf(date) { return fromIso(date).getUTCDay(); }
 function daysFromToday(date) { return Math.round((fromIso(date) - fromIso(currentDate())) / DAY); }
 function ddayText(days) { return days === 0 ? '오늘' : days > 0 ? 'D-' + days : 'D+' + -days; }
-function weeklyLabel(rule) { return '매주 ' + rule.weekdays.map((day) => WEEKDAY_NAMES[day]).join('·'); }
+function weeklyLabel(rule) {
+  const label = '매주 ' + rule.weekdays.map((day) => WEEKDAY_NAMES[day]).join('·');
+  const times = rule.times.filter(Boolean);
+  return !times.length ? label : times.length > 1 ? label + ' (' + times.join('·') + ' 번갈아)' : label + ' ' + times[0];
+}
 function localScheduleItems() {
   return records(eventsKey).filter((event) => validDate(event?.date) && typeof event.title === 'string')
     .map((event) => ({...event,end:event.date,kind:'family',local:true}));
+}
+// times: 매주 돌아가며 쓰는 시간 표시. ["오후","오전"]이면 from이 든 주는 오후, 다음 주는 오전, 그다음 주는 다시 오후.
+function ruleTime(rule,day) {
+  if (!rule.times.length) return undefined;
+  const week = Math.floor(Math.round((day - fromIso(rule.from)) / DAY) / 7);
+  return rule.times[week % rule.times.length] || undefined;
 }
 function scheduleItems(startIso,endIso) {
   const items = [];
@@ -3415,7 +3426,7 @@ function scheduleItems(startIso,endIso) {
   for (const rule of confirmedSchedule.weekly) {
     for (let day = fromIso(startIso); iso(day) < endIso; day = shift(day,1)) {
       const date = iso(day);
-      if (rule.weekdays.includes(day.getUTCDay()) && date >= rule.from && date <= rule.until) items.push({title:rule.title,date,end:date,who:rule.who,kind:rule.kind,confirmed:true,rule});
+      if (rule.weekdays.includes(day.getUTCDay()) && date >= rule.from && date <= rule.until) items.push({title:rule.title,date,end:date,who:rule.who,kind:rule.kind,confirmed:true,rule,time:ruleTime(rule,day)});
     }
   }
   for (const event of localScheduleItems()) if (event.date >= startIso && event.date < endIso) items.push(event);
@@ -3468,8 +3479,8 @@ function renderCountdown() {
 function calendarBar(item,date) {
   const bar = element('span','','cal-bar');
   bar.style.setProperty('--who',whoColor(itemWho(item)));
-  if (item.time) bar.append(element('time',item.time));
-  bar.append(SCHEDULE_KINDS[item.kind] + ' ' + (item.rule ? item.who || item.title : item.title));
+  if (item.time && !item.rule) bar.append(element('time',item.time));
+  bar.append(SCHEDULE_KINDS[item.kind] + ' ' + (item.rule ? (item.who || item.title) + (item.time ? ' ' + item.time : '') : item.title));
   if (item.date < date) bar.classList.add('cont');
   return bar;
 }
@@ -3549,7 +3560,7 @@ function renderToday() {
     node.append(...items.map((item) => {
       const row = element('li');
       row.style.setProperty('--who',whoColor(itemWho(item)));
-      row.append(element('time',item.time || (item.end > item.date ? (item.date === date ? '시작' : item.end === date ? '마지막 날' : '하루 종일') : '하루 종일')),element('span',SCHEDULE_KINDS[item.kind] + ' ' + item.title + (item.who && item.who !== '가족' ? ' · ' + item.who : '')));
+      row.append(element('time',item.time || (item.end > item.date ? (item.date === date ? '시작' : item.end === date ? '마지막 날' : '하루 종일') : '하루 종일')),element('span',SCHEDULE_KINDS[item.kind] + ' ' + item.title + (item.who && item.who !== '가족' && !item.title.includes(item.who) ? ' · ' + item.who : '')));
       return row;
     }));
     return node;
