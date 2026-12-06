@@ -2216,6 +2216,78 @@ function renderTraceReward(complete) {
   if (sticker?.photo) reward.replaceChildren(stickerArt(sticker),element('span',sticker.name + ' 스티커!'));
 }
 
+// The same challenge artwork works in tracing and coloring.
+const CHALLENGE_ART = [
+  {name:"밀림의 호랑이",icon:"🐯",glow:"#ffba70",fill:"#75495a",background:"#fff0dc",parts:[
+    ["왼쪽 나뭇잎","M32 220 Q19 160 75 145 Q73 198 32 220 Z"],
+    ["오른쪽 나뭇잎","M366 220 Q381 162 326 143 Q327 196 366 220 Z"],
+    ["왼쪽 귀","M107 114 C65 92 72 46 104 43 Q145 39 145 85 Z"],
+    ["오른쪽 귀","M293 114 C335 92 328 46 296 43 Q255 39 255 85 Z"],
+    ["얼굴","M200 67 C139 67 99 112 102 166 C104 218 151 249 200 249 C249 249 296 218 298 166 C301 112 261 67 200 67 Z"],
+    ["이마 세모 줄","M173 76 Q200 66 227 76 L200 119 Z"],
+    ["왼쪽 볼 줄","M108 140 Q143 141 163 160 Q132 158 104 163 Z"],
+    ["오른쪽 볼 줄","M292 140 Q257 141 237 160 Q268 158 296 163 Z"],
+    ["왼쪽 눈","M151 126a10 11 0 1 0 20 0a10 11 0 1 0-20 0Z"],
+    ["오른쪽 눈","M229 126a10 11 0 1 0 20 0a10 11 0 1 0-20 0Z"],
+    ["흰색 볼","M200 178 C184 162 153 170 146 191 Q137 221 172 227 Q189 229 200 215 Q211 229 228 227 Q263 221 254 191 C247 170 216 162 200 178 Z"],
+    ["코","M185 183 Q200 171 215 183 Q208 199 200 202 Q192 199 185 183 Z"]
+  ]},
+  {name:"나무늘보와 무지개",icon:"🦥",glow:"#c4f5bb",fill:"#576c64",background:"#eef9e7",parts:[
+    ["무지개 첫 띠","M235 121 A68 68 0 0 1 371 121 H356 A53 53 0 0 0 250 121 Z"],
+    ["무지개 둘째 띠","M250 121 A53 53 0 0 1 356 121 H342 A39 39 0 0 0 264 121 Z"],
+    ["무지개 셋째 띠","M264 121 A39 39 0 0 1 342 121 H328 A25 25 0 0 0 278 121 Z"],
+    ["나뭇가지","M29 57 Q117 72 203 52 L219 62 Q110 87 29 70 Z"],
+    ["가지 끝 잎","M210 63 Q224 25 267 35 Q245 66 210 63 Z"],
+    ["매달린 팔","M137 132 Q128 98 143 71 Q154 56 172 71 Q181 84 167 91 Q154 106 171 130 Z"],
+    ["몸","M116 113 Q155 94 201 115 C238 136 237 190 208 218 Q173 255 114 225 Q77 204 78 164 Q78 131 116 113 Z"],
+    ["얼굴","M161 137 C132 137 104 158 109 188 C113 219 162 236 196 211 C221 191 207 149 178 140 Q169 137 161 137 Z"],
+    ["왼쪽 눈 가면","M116 181 Q125 159 149 166 Q153 179 132 191 Z"],
+    ["오른쪽 눈 가면","M167 169 Q192 164 205 182 L190 192 Q175 190 167 169 Z"],
+    ["코","M150 190 Q160 183 171 190 Q164 205 159 205 Q154 205 150 190 Z"],
+    ["아래 잎","M286 225 Q326 191 362 213 Q341 250 286 225 Z"]
+  ]},
+  {name:"산호초 거북이",icon:"🐢",glow:"#9ff1e6",fill:"#375f76",background:"#e4f8ff",parts:[
+    ["꼬리","M69 160 Q49 144 35 161 Q49 179 71 179 Z"],
+    ["왼쪽 지느러미","M121 185 Q87 192 71 232 Q89 250 131 231 Q150 219 151 200 Z"],
+    ["오른쪽 지느러미","M223 185 Q260 192 274 233 Q252 251 211 219 L195 198 Z"],
+    ["머리","M255 119 C279 77 326 85 343 112 C360 146 337 178 299 177 Q276 177 254 160 Z"],
+    ["등딱지","M64 159 C89 79 218 61 266 140 Q280 165 260 190 C210 225 117 220 64 177 Z"],
+    ["등 가운데","M162 106 L202 126 L199 166 L158 187 L123 161 L126 128 Z"],
+    ["왼쪽 등 무늬","M93 135 L111 119 L126 128 L123 161 L101 176 L81 159 Z"],
+    ["오른쪽 등 무늬","M202 126 L225 113 L246 137 L252 161 L223 175 L199 166 Z"],
+    ["거북이 눈","M311 121a9 10 0 1 0 18 0a9 10 0 1 0-18 0Z"],
+    ["산호","M44 269 L51 236 L33 220 L41 209 L58 225 L64 202 L78 205 L71 231 L86 224 L93 236 L68 251 L64 269 Z"],
+    ["작은 물거품","M354 71a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z"]
+  ]},
+  {name:"별빛 우주선",icon:"🚀",glow:"#d4b8ff",fill:"#4b467b",background:"#ede7ff",parts:[
+    ["토성","M75 86a26 26 0 1 0 52 0a26 26 0 1 0-52 0Z"],
+    ["토성 고리","M63 97 Q96 70 140 68 L146 77 Q113 100 69 106 Z"],
+    ["돋아난 왼쪽 날개","M177 158 Q132 179 130 227 Q149 212 177 211 Z"],
+    ["오른쪽 날개","M223 158 Q268 179 270 227 Q251 212 223 211 Z"],
+    ["로켓 몸","M200 29 C165 60 160 132 171 212 Q200 228 229 212 C240 132 235 60 200 29 Z"],
+    ["뾰족한 꼭대기","M177 76 Q185 46 200 29 Q215 46 223 76 Q200 65 177 76 Z"],
+    ["창문 바깥","M180 112a20 20 0 1 0 40 0a20 20 0 1 0-40 0Z"],
+    ["창문 안쪽","M190 112a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z"],
+    ["로켓 불꽃","M183 221 Q166 253 200 279 Q234 253 217 221 Z"],
+    ["불꽃 가운데","M194 237 Q189 251 200 264 Q211 251 206 237 Z"],
+    ["별","M315 52 L322 69 L340 70 L326 82 L330 100 L315 90 L300 100 L304 82 L290 70 L308 69 Z"],
+    ["달 조각","M329 175 Q299 191 308 219 Q316 240 342 236 Q310 264 292 235 Q274 199 329 175 Z"]
+  ]},
+  {name:"꽃밭의 보석 나비",icon:"🦋",glow:"#ff9edb",fill:"#714d81",background:"#fff0fa",parts:[
+    ["왼쪽 위 날개","M192 135 C158 68 90 40 63 81 C40 120 87 166 146 169 Q171 165 196 154 Z"],
+    ["오른쪽 위 날개","M208 135 C242 68 310 40 337 81 C360 120 313 166 254 169 Q229 165 204 154 Z"],
+    ["왼쪽 아래 날개","M194 156 C145 146 93 174 102 216 C110 254 170 240 197 203 Z"],
+    ["오른쪽 아래 날개","M206 156 C255 146 307 174 298 216 C290 254 230 240 203 203 Z"],
+    ["왼쪽 날개 보석","M107 91 L129 114 L109 141 L88 114 Z"],
+    ["오른쪽 날개 보석","M293 91 L271 114 L291 141 L312 114 Z"],
+    ["왼쪽 날개 물방울","M145 179 Q173 202 147 219 Q121 214 145 179 Z"],
+    ["오른쪽 날개 물방울","M255 179 Q227 202 253 219 Q279 214 255 179 Z"],
+    ["나비 몸","M200 116 C184 116 184 135 189 149 C182 183 190 226 200 232 C210 226 218 183 211 149 C216 135 216 116 200 116 Z"],
+    ["꽃잎","M350 225 Q336 192 318 209 Q304 228 329 238 Q300 248 317 264 Q335 276 350 250 Q365 276 383 264 Q395 248 371 238 Q396 228 382 209 Q364 192 350 225 Z"],
+    ["꽃 가운데","M340 238a10 10 0 1 0 20 0a10 10 0 1 0-20 0Z"]
+  ]}
+];
+
 const ANIMALS = [
   {
     name:'토끼', icon:'🐰', glow:'#ff9cde', fill:'#6c376e',
@@ -2695,7 +2767,10 @@ const ANIMALS = [
       ["반짝반짝 4","M308 250 L340 250"]
     ],
     details:"M197 111a6 7 0 1 0 12 0a6 7 0 1 0-12 0 M231 111a6 7 0 1 0 12 0a6 7 0 1 0-12 0"
-  }
+  },
+  ...CHALLENGE_ART.map(({name,icon,glow,fill,parts}) => ({
+    name,icon,glow,fill,parts:parts.map(([label,d]) => [label,d,true]),details:''
+  }))
 ];
 const ANIMAL_GROUPS = [
   {title:'가까운 친구',names:['토끼','고양이','강아지','나비']},
@@ -2709,7 +2784,8 @@ const ANIMAL_GROUPS = [
   {title:"나무 위 친구",names:["나무늘보","코알라","라쿤","다람쥐"]},
   {title:"초원 친구",names:["사슴","얼룩말","캥거루","하마"]},
   {title:"바다 친구",names:["수달","해마","가오리","불가사리"]},
-  {title:"곤충 친구",names:["무당벌레","잠자리","꿀벌","반딧불이"]}
+  {title:"곤충 친구",names:["무당벌레","잠자리","꿀벌","반딧불이"]},
+  {title:'도전 도안',names:CHALLENGE_ART.map(({name}) => name)}
 ];
 const TRACE_SPACING = 4;
 const TRACE_RADIUS = 22;
@@ -2770,7 +2846,7 @@ function mountAnimal(index) {
 
 function renderAnimalChoices() {
   const group = ANIMAL_GROUPS.find(({names}) => names.includes(ANIMALS[animalIndex].name));
-  $('animal-picker').style.setProperty('--animal-count',group.names.length);
+  $('animal-picker').style.setProperty('--animal-count',Math.min(group.names.length,4));
   Array.from($('animal-groups').children).forEach((option,index) => {
     option.setAttribute('aria-pressed',ANIMAL_GROUPS[index] === group);
   });
@@ -3173,7 +3249,8 @@ const COLORING_PAGES = [
     ['오른쪽 팔','M252 179 H285 V213 H252 Z'],
     ['눈','M150 106 H250 V131 H150 Z'],
     ['가슴 버튼','M180 193 H220 V220 H180 Z']
-  ]}
+  ]},
+  ...CHALLENGE_ART.map(({name,background,parts}) => ({name,background,parts,challenge:true}))
 ];
 const ART_COLORS = COLORS;
 const STAMPS = [['🦕','공룡'],['🐶','강아지'],['🦋','나비'],['🐠','물고기'],['🚀','로켓'],['🌼','꽃'],['⭐','별'],['🪐','행성']];
@@ -3257,7 +3334,14 @@ function openColoring(index) {
   $('coloring-choices').value = String(index);
   refreshColoring();
 }
-COLORING_PAGES.forEach(({name},index) => $('coloring-choices').add(new Option(name,index)));
+const challengeColoringOptions = document.createElement('optgroup');
+challengeColoringOptions.label = '도전 도안';
+COLORING_PAGES.forEach(({name,challenge},index) => {
+  const option = new Option(name,index);
+  if (challenge) challengeColoringOptions.append(option);
+  else $('coloring-choices').add(option);
+});
+$('coloring-choices').append(challengeColoringOptions);
 $('coloring-choices').addEventListener('change',() => openColoring(Number($('coloring-choices').value)));
 $('coloring-next').addEventListener('click',() => openColoring((coloringIndex + 1) % COLORING_PAGES.length));
 $('coloring-previous').addEventListener('click',() => openColoring((coloringIndex - 1 + COLORING_PAGES.length) % COLORING_PAGES.length));
