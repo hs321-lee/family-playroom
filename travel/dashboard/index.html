@@ -1,137 +1,152 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오사카 여행 대시보드</title>
+<title>오사카 여행 지도</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1524);--ink:light-dark(#14203a,#eef2fb);--soft:light-dark(#55617a,#a9b4cc);--line:light-dark(#d5dbe8,#2c3a57);--blue:#1d3f94;--deep:light-dark(#1d3f94,#16306f);--land:light-dark(#f6efe0,#24304a);--sea:light-dark(#a9d3ea,#123b5c);--red:light-dark(#d3301f,#ff7a66);--mapink:light-dark(#14203a,#eef2fb);--dim:light-dark(#8b8570,#7d8aa6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--ink:#1d3557;--line:#4b3b30;--red:#e4574c;--soft:#5f6675;--tag:#ffe2a6;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
-.band{padding:28px max(16px,calc((100vw - 1100px)/2))}
-.top{background:var(--deep);color:#fff;padding-block:24px 20px}
-h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:0}
-.top p{margin:6px 0 0}
-.head{display:flex;justify-content:space-between;align-items:end;gap:16px}
-#dday{font-size:clamp(32px,6vw,46px);font-weight:700;line-height:1;white-space:nowrap}
-h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+body{margin:0;background:#fffefb;color:#26303f;font:15px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+.wrap{max-width:980px;margin:auto;padding:0 16px 24px}
+header{display:flex;align-items:baseline;gap:10px;padding:10px 0 6px}
+h1{font:400 25px/1.1 Jua,sans-serif;color:var(--ink);margin:0}
+header span{color:var(--soft);font-size:14px}#dday{margin-left:auto;font:400 23px/1 Jua,sans-serif;color:#c23a30}
+.days{display:flex;gap:6px;margin-bottom:4px}
+.days button{flex:1;min-height:44px;padding:0 2px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:#26303f;font:400 15px/1.15 Jua,sans-serif;cursor:pointer}
+.days button small{display:block;font:400 13px/1.2 "IBM Plex Sans KR",sans-serif}
+.days button[aria-pressed=true]{background:var(--tag)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+svg{display:block;width:100%;max-width:520px;height:auto;margin:auto;font-family:Jua,sans-serif}
+.main{display:grid;gap:8px}
+@media(min-width:760px){.main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}}
+svg a{cursor:pointer}.pl text{font-size:13px;fill:#26303f;text-anchor:middle;paint-order:stroke;stroke:#fffefb;stroke-width:4px;stroke-linejoin:round}
+.pl .n{font-size:12px;fill:#fff;stroke:none}
+.tag text{font-size:13px;fill:#3b2d22;text-anchor:middle}
+.off{opacity:.28}
+.water{font-size:12px;fill:#2f7ba8;text-anchor:middle}
+h2{font:400 19px/1.2 Jua,sans-serif;color:var(--ink);margin:6px 0 2px}
+.note{margin:0 0 4px;color:var(--soft);font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:52px 24px minmax(0,1fr);gap:6px;padding:7px 0;border-top:1px solid #ebe3d5;align-items:start}
+ol time{font-weight:700;font-size:14px;line-height:22px}
+.b{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:400 13px/22px Jua,sans-serif;text-align:center}.b.f{background:#c9443a}
+.g{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.g li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px;padding:5px 0}
+li small{display:block;color:var(--soft);font-size:13px}.w{color:#a3321f}
 a{color:inherit;text-underline-offset:3px}
-.map{background:var(--land);padding:0;overflow:hidden}
-.map .in{max-width:1100px;margin:auto;display:grid}
-svg{display:block;overflow:visible;width:100%;height:auto;max-height:640px;font-family:inherit}
-svg text{fill:var(--mapink);font-size:13px;paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
-svg .on-sea{stroke:var(--sea)}
-.leg{fill:none;stroke:var(--dim);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
-.leg.on{stroke:var(--red);stroke-width:4;stroke-dasharray:none}
-.pt{fill:var(--dim)}.pt.on{fill:var(--red)}
-.nm{font-weight:600}.off{opacity:.55}
-.side{padding:16px 16px 22px}
-.days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-button{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:2px solid var(--mapink);background:transparent;color:var(--mapink);border-radius:6px;cursor:pointer}
-button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1a0d0a)}
-button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.go{list-style:none;margin:0;padding:0}
-.go li{padding:10px 0;border-top:1px solid light-dark(#d9cfb8,#3b4968)}
-.go a{display:inline-block;padding:4px 0;font-weight:600}
-.go.short li{display:flex;flex-wrap:wrap;column-gap:12px;align-items:center;padding:4px 0}
-.go span,small,.soft{color:var(--soft);font-size:14px;display:block}
-.go span{color:light-dark(#5d5742,#b6c1d8)}
-@media(min-width:760px){.map .in{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}.side{padding:24px}}
-.todo{list-style:none;margin:0;padding:0}
-.todo li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.todo time{font-weight:700;color:var(--red)}
-.cols{display:grid;gap:28px 40px}
-@media(min-width:860px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.day h3{font-size:19px;margin:0 0 6px;padding-top:12px;border-top:3px solid var(--ink)}
-.day dl{margin:0;display:grid;grid-template-columns:62px 1fr;gap:6px 12px}
-dt{font-weight:700;font-variant-numeric:tabular-nums}dd{margin:0}
-.book{list-style:none;margin:0;padding:0}
-.book li{padding:11px 0;border-top:1px solid var(--line)}
-.book b{display:inline-block;min-width:88px}
-.foot{background:var(--deep);color:#fff}.foot p{margin:0 0 8px}
-</style></head><body>
-<header class="band top"><div class="head"><div><h1>오사카 여행</h1><p>2027년 1월 1일(금)~4일(월) · 3박 4일</p></div><div id="dday"></div></div></header>
-
-<section class="map" aria-label="호텔 중심 약도"><div class="in">
-<svg id="map" viewBox="0 0 360 372" role="img" aria-label="호텔을 가운데 두고 유니버설, 우메다, 난바역, 오사카성, 하루카스, 간사이공항의 방향과 이동 수단을 그린 약도"></svg>
-<div class="side"><div class="days" id="days" role="group" aria-label="날짜별 동선"></div><ul class="go" id="go"></ul>
-<small>방향은 실제와 같고 거리는 줄여 그린 약도입니다. 장소 이름을 누르면 호텔에서 가는 길이 Google 지도로 열립니다.</small></div>
-</div></section>
-
-<main>
-<section class="band"><div class="cols"><div>
-<h2>남은 할 일</h2>
-<ul class="todo">
-<li><time>바로</time><div>호텔에 도착 시각 답장<small>23:00~23:30쯤 (추정)</small></div></li>
-<li><time>바로</time><div>비짓재팬웹 작성, 세 명 QR 캡처</div></li>
-<li><time>12/30</time><div>대한항공 오토체크인 세 명 신청<small>배우자는 발권이 달라 따로</small></div></li>
-<li><time>12/31</time><div>휴대폰 두 대에 eSIM 설치</div></li>
-<li><time>12/31</time><div>카카오T 결제 카드와 해외차량호출 메뉴 확인</div></li>
-<li><time>12/31</time><div>더오 카드 라운지 조건 확인</div></li>
-<li><time>미정</time><div>유니버설 가는 날 정하고 티켓 구매</div></li>
-</ul></div>
-<div><h2>예약 상태</h2>
-<ul class="book">
-<li><b>항공</b> 발권 완료<small>KE721, KE724. 아이 기내식 신청 완료</small></li>
-<li><b>호텔</b> 숙박 확인<small>호텔 포르자 오사카 난바 도톤보리</small></li>
+details{border-top:1.5px solid var(--line);margin-top:10px}
+details+details{margin-top:0}
+summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font:400 17px/1.2 Jua,sans-serif;color:var(--ink);cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"펼치기";font:400 13px "IBM Plex Sans KR",sans-serif;color:var(--soft)}details[open] summary::after{content:"접기"}
+details ul{list-style:none;margin:0;padding:0 0 12px}details li{padding:5px 0}details b{display:inline-block;min-width:64px}
+footer{border-top:1.5px solid var(--line);padding-top:10px;color:var(--soft);font-size:13px}footer p{margin:0 0 4px}
+</style></head><body><div class="wrap">
+<header><h1>오사카 여행</h1><span>1/1~1/4</span><div id="dday"></div></header>
+<div class="days" id="days" role="group" aria-label="날짜 고르기"></div>
+<div class="main"><div>
+<svg id="map" viewBox="0 0 390 478" role="group" aria-label="호텔을 중심으로 식당, 쇼핑, 갈 곳을 그린 지도"></svg>
+</div><div>
+<section id="plan" aria-live="polite"></section>
+<details><summary>남은 할 일</summary><ul>
+<li><b>바로</b> 호텔에 도착 시각 답장 (23:00~23:30쯤)</li>
+<li><b>바로</b> 비짓재팬웹 작성, 세 명 QR 캡처</li>
+<li><b>바로</b> 대한항공 체크인 세 명</li>
+<li><b>12/31</b> 휴대폰 두 대에 eSIM 설치</li>
+<li><b>12/31</b> 카카오T 결제 카드, 해외차량호출 확인</li>
+<li><b>12/31</b> 더오 카드 라운지 조건 확인</li>
+<li><b>미정</b> 2일에 갈 곳 정하기. 유니버설이면 티켓 구매</li>
+</ul></details>
+<details><summary>예약 상태</summary><ul>
+<li><b>항공</b> 발권 완료 · KE721, KE724</li>
+<li><b>호텔</b> 숙박 확인 · 포르자 난바 도톤보리</li>
 <li><b>라피트</b> 두 편 좌석 확정</li>
 <li><b>eSIM</b> 구매 완료, 설치 전</li>
 <li><b>유니버설</b> 티켓 미구매</li>
-</ul></div></div></section>
+</ul></details>
+<footer><p><strong>택시에서 보여 줄 호텔 주소</strong><br><span lang="ja">ホテルフォルツァ大阪なんば道頓堀<br>大阪市中央区道頓堀1-4-22 クロードビル3F</span></p>
 
-<section class="band"><h2>날짜별 일정</h2><div class="cols">
-<div class="day"><h3>1월 1일(금) 출국</h3><dl>
-<dt>13:15</dt><dd>집에서 출발 (추천, 확정 전)</dd><dt>도착 후</dt><dd>T2 단기주차장, 2층 서편 140번대부터<small>만차면 장기주차장</small></dd>
-<dt>출국 전</dt><dd>마티나 라운지, 252번 게이트 맞은편</dd><dt>18:55</dt><dd>KE721 출발, 20:45 간사이 도착</dd><dt>공항역</dt><dd>실물 이코카 2장 현금 구매<small>장당 2,000엔. 라피트가 빠듯하면 건너뛰기</small></dd><dt>22:05</dt><dd>라피트, 22:45 난바 도착</dd><dt>23:00쯤</dt><dd>호텔 도착</dd><dt>야식</dt><dd>빗쿠리 동키 도톤보리점(햄버그)<small>다음 날 05시까지, 어린이 메뉴 있음. 이치란 별관은 23시 이후 1인석만 열어 피하기</small></dd></dl></div>
-<div class="day"><h3>1월 2일(토) 유니버설 (갈지 미정)</h3><dl>
-<dt>가면</dt><dd>09:00 개장, 20:00 폐장</dd><dt>안 가면</dt><dd>오사카성과 난바 워크<small>식사는 난바 파크스 식당가</small></dd><dt>저녁</dt><dd>츠루동탄(우동) 또는 빗쿠리 동키<small>⚠ 츠루동탄은 연초 영업 미확인</small></dd></dl></div>
-<div class="day"><h3>1월 3일(일) 쇼핑과 전망대 (잠정)</h3><dl>
-<dt>오전</dt><dd>난바·신사이바시 쇼핑<small>난바 마루이, 구로몬 시장은 쉬는 곳이 많다고 함 (⚠ 미확인)</small></dd><dt>점심</dt><dd>호쿠쿄쿠세이(오므라이스)<small>⚠ 연초 영업 미확인</small></dd><dt>오후</dt><dd>덴노지 미오</dd><dt>15:00쯤</dt><dd>하루카스 300 전망대</dd><dt>저녁</dt><dd>미즈노(오코노미야키)</dd></dl></div>
-<div class="day"><h3>1월 4일(월) 귀국</h3><dl>
-<dt>07:45</dt><dd>호텔 출발<small>호텔 조식은 06:30부터</small></dd><dt>08:30</dt><dd>난바에서 라피트, 09:09 공항 도착</dd><dt>도착 직후</dt><dd><strong>짐 부치기 전에</strong> T1 4층에서 면세 확인</dd><dt>11:55</dt><dd>KE724 출발, 14:00 인천 도착</dd></dl></div>
-</div></section>
-</main>
-
-<footer class="band foot"><p><strong>택시에서 보여 줄 호텔 주소</strong><br><span lang="ja">ホテルフォルツァ大阪なんば道頓堀<br>大阪市中央区道頓堀1-4-22 クロードビル3F</span></p>
-<p><a href="../../">← 우리집 놀이터</a> · 2026년 12월 30일 기준</p></footer>
-
+<p>위치와 거리는 보기 쉽게 줄여 그렸습니다. 이름을 누르면 Google 지도가 열립니다. <a href="../../">우리집 놀이터</a> · 12월 31일 기준</p></footer>
+</div></div></div>
 <script>
 {
-const H=[34.668537,135.503614],K=68,C=[232,178];
-// 좌표: 호텔은 예약 사이트 지도 값, 나머지는 약도용 어림값
+const L='stroke="#4b3b30" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"';
+// 그림은 모두 (0,0) 가운데, 약 40px
+const A={
+steak:`<ellipse cy="9" rx="21" ry="9" fill="#5a5450" ${L}/><ellipse cx="-2" cy="4" rx="13" ry="8" fill="#a5643a" ${L}/><path d="M-12 1Q-3-6 9 2 5 7-2 5-8 8-12 1Z" fill="#6f3b20"/><circle cx="14" cy="6" r="4" fill="#8cbf63" ${L}/><path d="M-6-9q-3-4 0-7M3-9q-3-4 0-7" fill="none" ${L} opacity=".55"/>`,
+omu:`<ellipse cy="9" rx="22" ry="8" fill="#fff" ${L}/><path d="M-16 7Q-14-10 1-10 15-9 16 7 0 13-16 7Z" fill="#ffd257" ${L}/><path d="M-9-2q4-5 7 0t7 0 6 1" fill="none" stroke="#dd4a35" stroke-width="4" stroke-linecap="round"/>`,
+oko:`<path d="M12 2 24-9" stroke="#4b3b30" stroke-width="5" stroke-linecap="round"/><ellipse cx="-2" cy="6" rx="20" ry="11" fill="#5a5450" ${L}/><ellipse cx="-2" cy="3" rx="16" ry="8" fill="#a9592b" ${L}/><path d="M-15 2l5 5 3-10 5 12 4-12 5 10 4-7" fill="none" stroke="#fff0c2" stroke-width="1.8"/><path d="M-9 0h2M1 5h2M4-1h2M-3-2h2" stroke="#5f9a46" stroke-width="2.4" stroke-linecap="round"/>`,
+udon:`<path d="M-20-1H20Q18 17 6 17H-6Q-18 17-20-1Z" fill="#c94b3f" ${L}/><ellipse cy="-1" rx="20" ry="7" fill="#f6dda2" ${L}/><path d="M-12-1q4-4 8 0t8 0 7-1M-9 2q4-3 8 0t8 0" fill="none" stroke="#fffaf0" stroke-width="2.6"/><circle cx="8" cy="-3" r="3.5" fill="#fff" ${L}/><path d="M-2-5 14-20M3-4 19-17" ${L}/>`,
+bun:`<path d="M-19 9Q-19-11 0-12 19-11 19 9 0 15-19 9Z" fill="#fff7ea" ${L}/><path d="M0-11q-2 5-8 7M0-11q2 5 8 7M0-11v8" fill="none" ${L}/><path d="M-19 9q19 6 38 0" fill="none" stroke="#e0c59b" stroke-width="3"/>`,
+bag:`<path d="M-15-5H8L10 15H-17Z" fill="#f08d7e" ${L}/><path d="M-9-5q0-9 6-9t6 9" fill="none" ${L}/><path d="M3 1H18L20 16H2Z" fill="#79b9d8" ${L}/><path d="M7 1q0-7 4-7t4 7" fill="none" ${L}/>`,
+store:`<path d="M-20-12H20V15H-20Z" fill="#f5e6cc" ${L}/><path d="M-22-12H22V-5H-22Z" fill="#d8574a" ${L}/><path d="M-15 0h6v6h-6zM-3 0h6v6h-6zM9 0h6v6H9zM-4 15V9h8v6" fill="#9ccbe0" ${L}/><path d="M-6-12v-6h12v6" fill="#f5e6cc" ${L}/>`,
+park:`<path d="M-21 15V3H-9V-5H4V-13H20V15Z" fill="#efd3b0" ${L}/><path d="M-21 3q6-7 12 0M-9-5q6-7 13 0M4-13q8-7 16 0" fill="#86bd6a" ${L}/><path d="M-16 8h4M-4 1h4M9-6h6M9 2h6M-4 8h4" stroke="#7aa9bd" stroke-width="3"/>`,
+tower:`<path d="M-9 24V2H9V24Z" fill="#8fc3dc" ${L}/><path d="M-6 2V-13H6V2Z" fill="#b0d8ea" ${L}/><path d="M-3-13V-25H3V-13Z" fill="#d3ecf6" ${L}/><path d="M-9 9H9M-9 16H9M-6-6H6" ${L} opacity=".5"/>`,
+castle:`<path d="M-20 18-15 8H15L20 18Z" fill="#cfc6b8" ${L}/><path d="M-13 8V0H13V8ZM-9-3V-9H9V-3Z" fill="#fffaf0" ${L}/><path d="M-18 1Q-11-1-9-6H9Q11-1 18 1ZM-13-8Q-6-11-4-17H4Q6-11 13-8Z" fill="#5da58a" ${L}/><path d="M-4-17l-2-4M4-17l2-4" stroke="#d9a732" stroke-width="2.2" stroke-linecap="round"/>`,
+rice:`<path d="M-20 0H0Q-1 14-10 14T-20 0Z" fill="#79b9d8" ${L}/><path d="M-19 0Q-17-10-10-10T-1 0Z" fill="#fff" ${L}/><ellipse cx="12" cy="9" rx="12" ry="6" fill="#fff" ${L}/><path d="M4 7Q8-3 20 5 14 11 4 7Z" fill="#d98a4b" ${L}/>`,
+cake:`<ellipse cy="12" rx="20" ry="5" fill="#fff" ${L}/><path d="M-15-2 14-6V8L-15 11Z" fill="#ffe9b0" ${L}/><path d="M-15 4 14 1" stroke="#e4574c" stroke-width="2.6"/><path d="M-15-2 4-11 14-6Z" fill="#fff" ${L}/><path d="M-3-7q-5-8 3-9 7 2 2 9Z" fill="#e4574c" ${L}/>`,
+fish:`<path d="M-21 3Q-10-13 9-6 19-3 20 3 12 11-2 10-14 10-21 3Z" fill="#6fa9cf" ${L}/><path d="M-19 4-27-5q9 0 11 5M0-9l5-8 4 11" fill="#6fa9cf" ${L}/><path d="M-10 9Q6 8 20 3 12 11-2 10Z" fill="#fff" ${L}/><circle cx="13" cy="-1" r="1.600" fill="#4b3b30"/><path d="M-8-2h.1M-2-4h.1M4-3h.1M-3 1h.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+globe:`<circle r="14" fill="#7dbfe0" ${L}/><path d="M-9-7q7-4 9 1t-6 6-3 4M4-12q-1 6 6 7M3 4q6-2 9 1" fill="none" stroke="#7fb65f" stroke-width="4.5" stroke-linecap="round"/><path d="M-20 5Q0 14 20-5" fill="none" stroke="#e8b13e" stroke-width="5"/><path d="M-6 18H6M0 14v4" ${L}/>`,
+wheel:`<circle r="15" fill="#fff" ${L}/><path d="M-15 0H15M0-15V15M-10.6-10.6 10.6 10.6M10.6-10.6-10.6 10.6M0 0-8 21M0 0 8 21" ${L}/>`+[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${15*Math.cos(i*.785)}" cy="${15*Math.sin(i*.785)}" r="3.4" fill="${['#e4574c','#f3bd4b','#79b9d8'][i%3]}" ${L}/>`).join(''),
+plane:`<path d="M-20 3Q-4-6 17-7q6 2 0 5L-12 8Z" fill="#fff" ${L}/><path d="M-3-2-9-14h5L7-5M1 3 0 15h5L12 0" fill="#79b9d8" ${L}/><path d="M-19 3-23-6h5l6 6" fill="#e4574c" ${L}/>`,
+hotel:`<path d="M-17-16H17V20H-17Z" fill="#fff" ${L}/><path d="M-17-16H17V-7H-17Z" fill="#1d3557" ${L}/><path d="M-11-2h5v5h-5zM-2.500-2h5v5h-5zM6-2h5v5H6zM-11 7h5v5h-5zM6 7h5v5H6z" fill="#ffd98a" ${L}/><path d="M-3 20V9h6v11" fill="#c98d5b" ${L}/><path d="M0-27l2 4 4 .5-3 3 .8 4.500L0-17l-3.800 2 .8-4.500-3-3 4-.5Z" fill="#ffc83d" ${L}/>`};
+// n 번호, f 식당, x·y 그림 위치(약도), t 이름, q Google 지도 검색어, dy 이름 높이
 const P={
-usj:{n:'유니버설',s:'오사카난바역에서 전철',at:[34.6654,135.4323],how:'전철 25~35분',go:'오사카난바역에서 한신 난바선, 니시쿠조에서 JR 유메사키선. 갈아타기 포함 25~35분, 아이와 입구까지 40~50분',lx:0,ly:-12,a:'middle'},
-kai:{n:'가이유칸·레고랜드',s:'후보, 일정에 없음',at:[34.6545,135.4289],how:'',go:'덴포잔. 지하철 주오선 오사카코역에서 걸어서 5분. 후보이며 아직 일정에 없음',lx:-22,ly:20,a:'start'},
-ume:{n:'우메다',s:'백화점, 포켓몬센터',at:[34.7018,135.4960],how:'미도스지선',go:'다이마루 우메다, 포켓몬센터 오사카. 지하철 미도스지선',lx:0,ly:-12,a:'middle'},
-dx:{n:'신사이바시',s:'포켓몬센터 DX',at:[34.6733,135.5008],how:'',go:'포켓몬센터 오사카 DX. 걸어서 가는 거리',lx:-10,ly:0,a:'end'},
-nam:{n:'난바역',s:'라피트, 다카시마야, 551',at:[34.6636,135.5020],how:'',go:'라피트 타는 곳. 다카시마야, 난바파크스, 551 본점도 이 근처',lx:-12,ly:8,a:'end'},
-har:{n:'덴노지·하루카스',s:'미오, 전망대',at:[34.6459,135.5140],how:'',go:'덴노지 미오, 하루카스 300 전망대. 지하철 미도스지선 덴노지역',lx:0,ly:22,a:'middle'},
-osj:{n:'오사카성',s:'유니버설을 안 갈 때',at:[34.6873,135.5262],how:'',go:'유니버설을 안 가면 이쪽. 이어서 난바 워크',lx:0,ly:-12,a:'middle'},
-kix:{n:'간사이공항',s:'라피트 40분쯤',at:[34.4356,135.2440],xy:[74,322],how:'라피트 40분',go:'난카이 난바역에서 라피트로 40분쯤',lx:0,ly:24,a:'middle',sea:1}};
-for(const p of Object.values(P)){if(p.xy)continue;
- const y=(p.at[0]-H[0])*111,x=(p.at[1]-H[1])*91.4,d=Math.hypot(x,y),r=K*Math.sqrt(d);
- p.xy=[C[0]+x/d*r,C[1]-y/d*r];}
-const D={'전체':{legs:[],go:['nam','usj','dx','har','osj','ume','kai','kix']},'1일':{legs:['kix','nam'],go:['kix','nam']},'2일':{legs:['usj'],go:['usj','osj','nam']},'3일':{legs:['nam','dx','har'],go:['nam','dx','har']},'4일':{legs:['nam','kix'],go:['nam','kix']}};
-const $=i=>document.getElementById(i);
-const url=p=>`https://www.google.com/maps/dir/?api=1&origin=${H}&destination=${p.at}&travelmode=transit`;
+don:{f:1,i:'steak',x:216,y:264,t:'빗쿠리 동키',q:'びっくりドンキー 道頓堀店 大阪市中央区道頓堀1-6-15'},
+hok:{f:1,i:'omu',x:42,y:236,t:'호쿠쿄쿠세이',q:'北極星 天保山 マーケットプレース'},
+ima:{f:1,i:'udon',x:156,y:264,t:'이마이',q:'道頓堀 今井 本店'},
+fuj:{f:1,i:'rice',x:262,y:414,t:'후지오칸',q:'天王寺ミオ 本館 10階 レストラン'},
+miz:{f:1,i:'oko',x:240,y:320,t:'미즈노',q:'美津の 大阪市中央区道頓堀1-4-15'},
+tsu:{f:1,i:'udon',x:296,y:170,t:'츠루동탄',q:'つるとんたん 宗右衛門町店 大阪市中央区宗右衛門町3-17'},
+aji:{f:1,i:'oko',x:172,y:326,t:'아지노야',q:'味乃家 本店 大阪市中央区難波1-7-16'},
+hor:{f:1,i:'bun',x:204,y:384,t:'551 본점',q:'551蓬莱 本店 難波'},
+pin:{f:1,i:'cake',x:120,y:172,t:'르 피노',q:'ル・ピノー 北堀江 大阪市西区北堀江2-4-12'},
+shi:{i:'bag',x:204,y:166,t:'다이마루·파르코',q:'大丸心斎橋店 大阪'},
+tak:{i:'store',x:104,y:360,t:'다카시마야',q:'大阪タカシマヤ'},
+par:{i:'park',x:142,y:420,t:'난바 파크스',q:'なんばパークス'},
+har:{i:'tower',x:334,y:408,t:'미오·하루카스',q:'あべのハルカス 天王寺ミオ',dy:40},
+usj:{i:'globe',x:42,y:88,t:'유니버설',q:'ユニバーサル・スタジオ・ジャパン',dy:33},
+kai:{i:'fish',x:42,y:166,t:'가이유칸',q:'海遊館'},
+cas:{i:'castle',x:338,y:86,t:'오사카성',q:'大阪城 天守閣',dy:34},
+ume:{i:'wheel',x:172,y:58,t:'우메다',q:'大丸梅田店 大阪',dy:36}};
+Object.values(P).forEach((p,i)=>p.n=i+1);
+const W=t=>`<span class="w">⚠ ${t}</span>`;
+const D={
+'전체':{ids:Object.keys(P)},
+'1/1 금':{ids:['don'],h:'1월 1일(금) 출국',l:[['13:15','','집에서 출발','추천 시각, 확정 전. T2 단기주차장 2층 서편 140번대부터, 만차면 장기'],['출국 전','','마티나 라운지','252번 게이트 맞은편'],['18:55','','KE721 출발','20:45 간사이 도착'],['공항역','','이코카 2장 현금 구매','장당 2,000엔. 라피트가 빠듯하면 건너뛰기'],['22:05','','라피트','22:45 난바역, 23:00~23:30 호텔'],['야식','don','빗쿠리 동키','햄버그. 배고프면. 다음 날 05시까지']]},
+'1/2 토':{ids:['kai','hok','ima','par'],h:'1월 2일(토) 추천안',s:'아직 확정 전입니다. 유니버설도 후보입니다.',l:[['09:00','','호텔 출발',''],['10:00','kai','가이유칸','수족관. 08:30~20:00'],['12:00','hok','호쿠쿄쿠세이 덴포잔점','오므라이스. 수족관 옆 건물 2층. '+W('연초 영업 미확인')],['14:45','','호텔에서 쉬기',''],['16:30','','난바 워크','지하상가. 20시까지'],['17:30','ima','이마이 본점','우동. '+W('연초 영업은 블로그로만 확인')],['예비','par','난바 파크스 식당가','11~22시']]},
+'1/3 일':{ids:['shi','fuj','har','miz','don'],h:'1월 3일(일) 쇼핑',l:[['10:00','shi','신사이바시','다이마루, 파르코, 포켓몬센터 DX'],['12:30','fuj','키친 후지오칸','덴노지 미오 본관 10층. '+W('연초 영업은 블로그로만 확인')],['13:30','har','덴노지 미오 쇼핑',''],['15:00','har','하루카스 300','전망대, 16:15까지'],['17:30','miz','미즈노','오코노미야키. 11~22시, 호텔 근처'],['예비','don','빗쿠리 동키','햄버그'],['20:00','','귀국 준비','열차 점검과 짐 싸기']]},
+'1/4 월':{ids:[],h:'1월 4일(월) 귀국',l:[['06:30','','호텔 조식',''],['07:45','','호텔 출발',''],['08:30','','난바역에서 라피트','09:09 공항 도착'],['09:20','','면세 확인 후 짐 부치기','<strong>짐을 부치기 전에</strong> T1 4층에서 세관 확인'],['10:55','','체크인 마감',''],['11:55','','KE724 출발','14:00 인천 도착']]}};
+const all=[['먹을 곳',{don:'햄버그 · 1/1 야식',hok:'오므라이스 · 1/2 점심 '+W('미확인'),ima:'우동 · 1/2 저녁',fuj:'식당 · 1/3 점심',miz:'오코노미야키 · 1/3 저녁',tsu:'우동 · 예비 '+W('미확인'),aji:'오코노미야키 · 예비',hor:'고기만두 · 간식',pin:'케이크 · 1/2 휴무'}],['갈 곳',{shi:'쇼핑 · 1/3',tak:'난바 백화점 · 1/2 휴무',par:'쇼핑, 식당가',har:'쇼핑, 전망대 · 1/3',usj:'1/2 후보',kai:'수족관 · 1/2 추천',cas:'시간 남으면',ume:'시간 남으면'}]];
+const $=i=>document.getElementById(i),url=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q);
+const tag=(x,y,t,c='')=>{const w=t.length*12.500+16;return `<g class="tag ${c}" transform="translate(${x} ${y}) rotate(-2)"><path d="M${-w/2-9}-7H${-w/2+4}V13H${-w/2-9}l4-10ZM${w/2+9}-7H${w/2-4}V13H${w/2+9}l-4-10Z" fill="#f2c877" ${L}/><rect x="${-w/2}" y="-11" width="${w}" height="21" fill="#ffe2a6" ${L}/><text y="4.500">${t}</text></g>`};
+const road=(d,w=7)=>`<path d="${d}" fill="none" stroke="#d3c6b6" stroke-width="${w}"/><path d="${d}" fill="none" stroke="#fffefb" stroke-width="${w-2.200}"/>`;
+const water=(d,w)=>`<path d="${d}" fill="none" stroke="#dbe9c9" stroke-width="${w+7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5e9fc4" stroke-width="${w+1.500}"/><path d="${d}" fill="none" stroke="#a9d6ec" stroke-width="${w}"/>`;
+const rail=d=>`<path d="${d}" fill="none" stroke="#4b3b30" stroke-width="4"/><path d="${d}" fill="none" stroke="#fffefb" stroke-width="2.200" stroke-dasharray="7 7"/>`;
+const base=`<defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><clipPath id="c"><rect width="390" height="478" rx="12"/></clipPath></defs>
+<g clip-path="url(#c)"><g filter="url(#w)">
+<path d="M-10 330Q34 340 40 385T86 490H-10Z" fill="#a9d6ec" stroke="#5e9fc4" stroke-width="1.500"/>
+${road('M-10 140H400')}${road('M-10 296H400',9)}${road('M60 390H400')}${road('M126 0V478',10)}${road('M330 110V478',8)}${road('M250 110V390',5)}${road('M20 200H400',4)}${road('M200 0V120',5)}${road('M280 0 390 60',5)}${road('M40 296V200',5)}${road('M210 390V478',5)}${road('M260 478 390 330',5)}
+<path d="M300 58Q340 40 378 62T376 116Q336 128 306 112T300 58ZM282 425q18-12 30 2t-6 24-30-6 6-20Z" fill="#dcebc4"/>
+${water('M-10 62Q50 20 118-12',26)}${water('M-10 122Q80 116 150 104T290 112Q300 40 290-10',11)}${water('M84 122Q80 180 88 238T56 340',9)}${water('M88 234H400',13)}
+<path d="M186 226v17M222 226v17M262 226v17M126 224v21" stroke="#c9a171" stroke-width="7"/></g>
+${rail('M104 392Q92 430 60 458')}${rail('M240 -5Q236 60 300 130T400 160')}
+<text class="water" transform="rotate(-27 48 34)" x="48" y="38">요도가와</text><text class="water" x="356" y="239">도톤보리강</text>
+<path d="M26 300l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM368 300l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM262 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffd45e" stroke="#4b3b30" stroke-width=".8"/>
+</g>`;
 function show(k){
- const all=k==='전체',on=id=>D[k].legs.includes(id);
- const leg=(id,p)=>{const f=id==='kix'?P.nam.xy:C;return `<path class="leg ${on(id)?'on':''}" d="M${f}L${p.xy}"/>`};
- const how=(id,p)=>{if(!p.how||!(all||on(id)))return'';const f=id==='kix'?P.nam.xy:C;const m=[(f[0]+p.xy[0])/2,(f[1]+p.xy[1])/2];return `<text x="${m[0]}" y="${m[1]+(id==='usj'?-8:4)}" text-anchor="middle">${p.how}</text>`};
- const E=Object.entries(P);
- $('map').innerHTML=`<path fill="var(--sea)" d="M-900 0H26C40 60 20 110 30 150S40 205 58 228 118 262 138 300 150 350 170 372H-900Z"/>
- <ellipse cx="74" cy="322" rx="40" ry="15" fill="var(--land)"/>`+E.map(e=>leg(...e)).join('')+E.map(e=>how(...e)).join('')+
- E.map(([id,p])=>`<g class="${all||on(id)?'':'off'}"><circle class="pt ${on(id)?'on':''}" cx="${p.xy[0]}" cy="${p.xy[1]}" r="6"/><text class="nm ${p.sea?'on-sea':''}" x="${p.xy[0]+p.lx}" y="${p.xy[1]+p.ly}" text-anchor="${p.a}">${p.n}</text></g>`).join('')+
- `<circle cx="${C[0]}" cy="${C[1]}" r="15" fill="var(--blue)" stroke="#fff" stroke-width="3"/><path d="M${C[0]-6} ${C[1]+6}v-11M${C[0]-6} ${C[1]+3}h12v3M${C[0]-3} ${C[1]}h9v3" stroke="#fff" stroke-width="2" fill="none"/>
- <text x="${C[0]+21}" y="${C[1]-1}" style="font-weight:700;font-size:15px">우리 호텔</text><text x="${C[0]+21}" y="${C[1]+16}">도톤보리</text>`;
- $('go').className=all?'go short':'go';
- $('go').innerHTML=D[k].go.map(i=>`<li><a href="${url(P[i])}">${P[i].n}</a><span>${all?P[i].s:P[i].go}</span></li>`).join('');
+ const d=D[k],on=i=>d.ids.includes(i),air=k==='전체'||k==='1/1 금'||k==='1/4 월';
+ $('map').innerHTML=base+tag(204,128,'신사이바시')+tag(110,312,'난바')+tag(328,362,'덴노지')+
+ `<g class="${air?'':'off'}"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('関西国際空港')}" class="pl"><g transform="translate(38 430)">${A.plane}</g><text x="42" y="462">간사이공항</text></a></g>`+
+ Object.entries(P).map(([i,p])=>{const y=p.y+(p.dy||32);return `<a href="${url(p)}" class="pl ${on(i)?'':'off'}" aria-label="${p.t}, Google 지도로 열기"><rect x="${p.x-34}" y="${p.y-24}" width="68" height="62" fill="transparent"/><g transform="translate(${p.x} ${p.y})">${A[p.i]}</g><text x="${p.x}" y="${y}">${p.t}</text><g transform="translate(${p.x-26} ${p.y-8})"><path d="M0 14C-3 7-9 4-9-2A9 9 0 0 1 9-2C9 4 3 7 0 14Z" fill="${p.f?'#c9443a':'#1d3557'}" stroke="#4b3b30"/><text class="n" y="2">${p.n}</text></g></a>`}).join('')+
+ `<g transform="translate(286 268) scale(1.150)">${A.hotel}</g><g transform="translate(290 308)"><rect x="-37" y="-11" width="74" height="21" rx="6" fill="#1d3557"/><text y="4.500" text-anchor="middle" fill="#fff" font-size="14">우리 호텔</text></g>`;
+ const row=(t,i,n,s)=>`<li><time>${t}</time>${i?`<span class="b ${P[i].f?'f':''}">${P[i].n}</span>`:'<span></span>'}<div>${i?`<a href="${url(P[i])}">${n}</a>`:n}${s?`<small>${s}</small>`:''}</div></li>`;
+ $('plan').innerHTML=k==='전체'?all.map(([h,o])=>`<h2>${h}</h2><ul class="g">${Object.entries(o).map(([i,s])=>`<li><span class="b ${P[i].f?'f':''}">${P[i].n}</span><div><a href="${url(P[i])}">${P[i].t}</a><small>${s}</small></div></li>`).join('')}</ul>`).join(''):`<h2>${d.h}</h2>${d.s?`<p class="note">${d.s}</p>`:''}<ol>${d.l.map(r=>row(...r)).join('')}</ol>`;
  document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
 }
-$('days').innerHTML=Object.keys(D).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+const T={'전체':'한눈에','1/1 금':'출국','1/2 토':'추천안','1/3 일':'쇼핑','1/4 월':'귀국'};
+$('days').innerHTML=Object.keys(D).map(k=>`<button type="button" data-k="${k}">${k}<small>${T[k]}</small></button>`).join('');
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
-const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=Math.round((new Date(2027,0,1)-t)/864e5);
+const n=new Date(),d=Math.round((new Date(2027,0,1)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
 $('dday').textContent=d>0?`D-${d}`:d>-4?`${1-d}일째`:'다녀옴';
-show(d<=0&&d>-4?`${1-d}일`:'전체');
+show(d<=0&&d>-4?Object.keys(D)[1-d]:'전체');
 }
 </script></body></html>
