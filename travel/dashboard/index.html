@@ -18,6 +18,10 @@ header span{color:var(--soft);font-size:14px}#dday{margin-left:auto;font:400 23p
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 svg{display:block;width:100%;max-width:520px;height:auto;margin:auto;font-family:Jua,sans-serif}
 .main{display:grid;gap:4px}
+.aiden-map{margin:4px 0 7px}
+.aiden-map a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--tag);color:var(--ink);font-weight:700;text-decoration:none}
+.aiden-map a span:last-child{white-space:nowrap;font-size:13px;font-weight:600}
+.aiden-map p{margin:4px 0 0;color:var(--soft);font-size:13px;line-height:1.35}
 @media(min-width:760px){.main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}}
 svg a{cursor:pointer}.pl text{font-size:13px;text-anchor:middle;paint-order:stroke;stroke:#fffefb;stroke-width:4px;stroke-linejoin:round}
 .pl .n,.n{font-size:12px;fill:#fff;stroke:none;text-anchor:middle}
@@ -44,6 +48,11 @@ footer{border-top:1.5px solid var(--line);padding-top:10px;color:var(--soft);fon
 <header><h1>오사카 여행</h1><span>1/1~1/4</span><div id="dday"></div></header>
 <div class="days" id="days" role="group" aria-label="날짜 고르기"></div>
 <div class="main"><div>
+<div class="aiden-map">
+<a href="https://www.google.com/maps/d/u/0/viewer?mid=13IhCbb46Gz5305oVO1M9PYa27O3Ncow&amp;ll=34.67659002355334%2C135.53278227494602&amp;z=13" target="_blank" rel="noopener noreferrer"><span>에이든 오사카 상세 지도 (2025)</span><span>새 탭 ↗</span></a>
+<p id="aiden-regions" aria-live="polite">권역 선택: 난바</p>
+<p>주변 장소 탐색용. 지도는 2025년 자료이므로 영업·휴무는 방문 전 최신 정보 확인.</p>
+</div>
 <svg id="map" viewBox="0 0 390 250" role="group" aria-label="호텔을 중심으로 식당, 쇼핑, 갈 곳을 그린 지도"></svg>
 </div><div>
 <section id="plan" aria-live="polite"></section>
@@ -162,7 +171,9 @@ function scene(k){
  const ts=s.filter(r=>r[1]===i).map(r=>r[0]).join(', ');
  return `<a href="${url(p)}" class="pl" aria-label="${n+1}번 ${p.t}, Google 지도로 열기"><ellipse cx="${x}" cy="${y+3}" rx="26" ry="21" fill="#fffefb" opacity=".85"/><g transform="translate(${x} ${y})">${A[p.i]}</g>${pin(x-26,y-9,n+1,d.c)}<text x="${x}" y="${y+dy}">${p.t}</text><text class="tm" fill="${d.c}" x="${x}" y="${y+dy+13}">${ts}</text></a>`}).join('')+d.by.map(([t,x,y],i)=>{const m=mid(d.at[i],d.at[i+1]);return chip(m[0]+x,m[1]+y,t,d.c)}).join('');
 }
+const aidens={'1/1 금':'난바','1/2 토':'베이에어리어 · 난바','1/3 일':'신사이바시 · 난바 · 텐노지','1/4 월':'난바'};
 function show(k){
+ $('aiden-regions').textContent='권역 선택: '+aidens[k];
  document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  const d=D[k];let n=0;
  $('map').setAttribute('viewBox',`0 0 390 ${d.H||250}`);$('map').innerHTML=scene(k);
